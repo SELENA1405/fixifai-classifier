@@ -3,6 +3,9 @@
 # Data: May 2018 (data/may_combined.csv) - fault-free, damper stuck, sensor bias (coi_bias).
 # Run this from the repo's main folder. It uses src/prepare_data.py so that
 # both teammates train on exactly the same train/test data.
+#
+# Model selection uses the TRAINING data only (grouped cross-validation).
+# The test set is used ONCE, at the end, on the chosen model.
 
 # %% Step 1: Import libraries
 import os
@@ -29,48 +32,13 @@ class_names = ["fault_free", "damper_stuck", "sensor_bias"]
 
 print("X_train:", X_train.shape, " X_test:", X_test.shape)
 
-# list that will collect one row of results per model
-all_results = []
+# ======================= PART 1: MODEL SELECTION (training data only) =======
 
-# %% Step 3: Decision Tree (small max_depth so it stays readable)
-tree = DecisionTreeClassifier(max_depth=4, class_weight="balanced", random_state=SEED)
-tree.fit(X_train, y_train)
-
-tree_pred = tree.predict(X_test)
-
-# %% Step 4: Evaluate the Decision Tree
-print(classification_report(y_test, tree_pred, labels=class_names, zero_division=0))
-
-tree_cm = confusion_matrix(y_test, tree_pred, labels=class_names)
-print(pd.DataFrame(tree_cm, index=class_names, columns=class_names))
-
-ConfusionMatrixDisplay(tree_cm, display_labels=class_names).plot()
-plt.title("Decision Tree - confusion matrix")
-plt.savefig("results/confusion_decision_tree.png", dpi=150, bbox_inches="tight")
-plt.show()
-
-# %% Step 5: Draw the tree (easy to explain to technicians)
-plt.figure(figsize=(22, 9))
-plot_tree(tree, feature_names=list(X_train.columns), class_names=tree.classes_,
-          filled=True, fontsize=8)
-plt.savefig("results/decision_tree.png", dpi=150, bbox_inches="tight")
-plt.show()
-
-# %% Step 6: Save the Decision Tree results
-report = classification_report(y_test, tree_pred, labels=class_names, output_dict=True, zero_division=0)
-row = {"model": "Decision Tree (max_depth=4)",
-       "macro_f1": f1_score(y_test, tree_pred, average="macro"),
-       "accuracy": accuracy_score(y_test, tree_pred)}
-for c in class_names:
-    row[f"precision_{c}"] = report[c]["precision"]
-    row[f"recall_{c}"] = report[c]["recall"]
-all_results.append(row)
-
-# %% Step 7: Tune the Random Forest with grouped cross-validation
+# %% Step 3: Set up grouped cross-validation (used for BOTH models)
 # Groups = blocks of ~5 days. Each fold holds out whole blocks of time, so
 # minutes next to each other never end up in both train and validation.
-# (We group by time, not by scenario: fault_free and sensor_bias have only one
-#  scenario each, so leaving a scenario out would remove a whole class.)
+# (We group by time, not by scenario: fault_free has only one scenario,
+#  so leaving a scenario out would remove a whole class.)
 groups = info_train["Datetime"].dt.day // 5   # May 1-4, 5-9, 10-14, 15-19, 20-23
 
 # every 5th minute only, to keep tuning fast
@@ -78,70 +46,117 @@ X_small = X_train.iloc[::5]
 y_small = y_train.iloc[::5]
 groups_small = groups.iloc[::5]
 
-param_grid = {
-    "n_estimators": [50, 100],
-    "max_depth": [5, 10, 20],
-    "min_samples_leaf": [1, 5],
-}
+cv = GroupKFold(n_splits=5)
 
-grid = GridSearchCV(
-    RandomForestClassifier(class_weight="balanced", random_state=SEED, n_jobs=-1),
-    param_grid,
+# %% Step 4: Tune the Decision Tree (kept shallow so it stays readable)
+tree_grid = GridSearchCV(
+    DecisionTreeClassifier(class_weight="balanced", random_state=SEED),
+    {"max_depth": [3, 4, 5, 6], "min_samples_leaf": [1, 20, 100]},
     scoring="f1_macro",
-    cv=GroupKFold(n_splits=5),
+    cv=cv,
 )
-grid.fit(X_small, y_small, groups=groups_small)
+tree_grid.fit(X_small, y_small, groups=groups_small)
 
-print("Best settings:", grid.best_params_)
-print("Best CV macro-F1:", round(grid.best_score_, 3))
+print("Decision Tree best settings:", tree_grid.best_params_)
+print("Decision Tree CV macro-F1:", round(tree_grid.best_score_, 3))
 
-# %% Step 8: Train the final Random Forest on ALL training data
-rf = RandomForestClassifier(**grid.best_params_, class_weight="balanced",
-                            random_state=SEED, n_jobs=-1)
-rf.fit(X_train, y_train)
+# %% Step 5: Tune the Random Forest with the same cross-validation
+rf_grid = GridSearchCV(
+    RandomForestClassifier(class_weight="balanced", random_state=SEED, n_jobs=-1),
+    {"n_estimators": [50, 100], "max_depth": [5, 10, 20], "min_samples_leaf": [1, 5]},
+    scoring="f1_macro",
+    cv=cv,
+)
+rf_grid.fit(X_small, y_small, groups=groups_small)
 
-rf_pred = rf.predict(X_test)
+print("Random Forest best settings:", rf_grid.best_params_)
+print("Random Forest CV macro-F1:", round(rf_grid.best_score_, 3))
 
-# %% Step 9: Evaluate the Random Forest
-print(classification_report(y_test, rf_pred, labels=class_names, zero_division=0))
+# %% Step 6: Compare the CV scores and choose the model (NO test data used)
+cv_table = pd.DataFrame([
+    {"model": "Decision Tree", "settings": str(tree_grid.best_params_),
+     "cv_macro_f1": round(tree_grid.best_score_, 3)},
+    {"model": "Random Forest", "settings": str(rf_grid.best_params_),
+     "cv_macro_f1": round(rf_grid.best_score_, 3)},
+])
+print(cv_table)
+cv_table.to_csv("results/cv_scores_person_a.csv", index=False)
 
-rf_cm = confusion_matrix(y_test, rf_pred, labels=class_names)
-print(pd.DataFrame(rf_cm, index=class_names, columns=class_names))
+if rf_grid.best_score_ >= tree_grid.best_score_:
+    chosen_name = "Random Forest"
+    chosen_model = RandomForestClassifier(**rf_grid.best_params_, class_weight="balanced",
+                                          random_state=SEED, n_jobs=-1)
+    chosen_settings = rf_grid.best_params_
+    chosen_cv = rf_grid.best_score_
+else:
+    chosen_name = "Decision Tree"
+    chosen_model = DecisionTreeClassifier(**tree_grid.best_params_, class_weight="balanced",
+                                          random_state=SEED)
+    chosen_settings = tree_grid.best_params_
+    chosen_cv = tree_grid.best_score_
 
-ConfusionMatrixDisplay(rf_cm, display_labels=class_names).plot()
-plt.title("Random Forest - confusion matrix")
-plt.savefig("results/confusion_random_forest.png", dpi=150, bbox_inches="tight")
+print("Chosen model:", chosen_name, chosen_settings)
+
+# %% Step 7: Train the chosen model on ALL training data
+chosen_model.fit(X_train, y_train)
+
+# %% Step 8 (optional): Draw the tuned Decision Tree for the report
+# Uses training data only, so it does not affect model selection.
+tree = DecisionTreeClassifier(**tree_grid.best_params_, class_weight="balanced",
+                              random_state=SEED)
+tree.fit(X_train, y_train)
+
+plt.figure(figsize=(22, 9))
+plot_tree(tree, feature_names=list(X_train.columns), class_names=tree.classes_,
+          filled=True, fontsize=8)
+plt.savefig("results/decision_tree.png", dpi=150, bbox_inches="tight")
+plt.show()
+
+# ======================= PART 2: FINAL TEST (used once) =====================
+
+# %% Step 9: Evaluate the chosen model on the test set
+test_pred = chosen_model.predict(X_test)
+
+print(classification_report(y_test, test_pred, labels=class_names, zero_division=0))
+
+test_cm = confusion_matrix(y_test, test_pred, labels=class_names)
+print(pd.DataFrame(test_cm, index=class_names, columns=class_names))
+
+ConfusionMatrixDisplay(test_cm, display_labels=class_names).plot()
+plt.title(f"{chosen_name} - confusion matrix (test set)")
+plt.savefig("results/confusion_chosen_model.png", dpi=150, bbox_inches="tight")
 plt.show()
 
 # %% Step 10: Which features matter most?
-importances = pd.Series(rf.feature_importances_, index=X_train.columns)
+importances = pd.Series(chosen_model.feature_importances_, index=X_train.columns)
 importances = importances.sort_values(ascending=False)
 print(importances.head(10))
 
-importances.to_csv("results/feature_importance_random_forest.csv", header=["importance"])
+importances.to_csv("results/feature_importance_chosen_model.csv", header=["importance"])
 
 # %% Step 11: Accuracy for each scenario (which fault levels are hard?)
 scenario_check = info_test.copy()
 scenario_check["true"] = y_test.values
-scenario_check["pred"] = rf_pred
+scenario_check["pred"] = test_pred
 scenario_check["correct"] = scenario_check["true"] == scenario_check["pred"]
 
 per_scenario = scenario_check.groupby("scenario")["correct"].mean().round(3)
 print(per_scenario)
 
-per_scenario.to_csv("results/per_scenario_accuracy_random_forest.csv", header=["accuracy"])
+per_scenario.to_csv("results/per_scenario_accuracy_chosen_model.csv", header=["accuracy"])
 
-# %% Step 12: Save the Random Forest results and the summary file
-report = classification_report(y_test, rf_pred, labels=class_names, output_dict=True, zero_division=0)
-row = {"model": f"Random Forest {grid.best_params_}",
-       "macro_f1": f1_score(y_test, rf_pred, average="macro"),
-       "accuracy": accuracy_score(y_test, rf_pred)}
+# %% Step 12: Save the final results
+report = classification_report(y_test, test_pred, labels=class_names,
+                               output_dict=True, zero_division=0)
+row = {"model": f"{chosen_name} {chosen_settings}",
+       "cv_macro_f1": chosen_cv,
+       "test_macro_f1": f1_score(y_test, test_pred, average="macro"),
+       "test_accuracy": accuracy_score(y_test, test_pred)}
 for c in class_names:
-    row[f"precision_{c}"] = report[c]["precision"]
-    row[f"recall_{c}"] = report[c]["recall"]
-all_results.append(row)
+    row[f"test_precision_{c}"] = report[c]["precision"]
+    row[f"test_recall_{c}"] = report[c]["recall"]
 
-results_table = pd.DataFrame(all_results).round(3)
+results_table = pd.DataFrame([row]).round(3)
 print(results_table.T)
 
 # Person A writes their own file so it never clashes with Person B's file.
