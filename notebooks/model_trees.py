@@ -22,6 +22,7 @@ from sklearn.metrics import (classification_report, confusion_matrix,
                              ConfusionMatrixDisplay, f1_score, accuracy_score)
 
 from prepare_data import load_split, SEED
+from common import save_bundle    # notebooks/common.py - same save format for all models
 
 os.makedirs("results", exist_ok=True)
 
@@ -63,7 +64,10 @@ print("Decision Tree CV macro-F1:", round(tree_grid.best_score_, 3))
 # %% Step 5: Tune the Random Forest with the same cross-validation
 rf_grid = GridSearchCV(
     RandomForestClassifier(class_weight="balanced", random_state=SEED, n_jobs=-1),
-    {"n_estimators": [50, 100], "max_depth": [5, 10, 20], "min_samples_leaf": [1, 5]},
+    # max_depth goes past 20 (and None = no limit) so the best value is not
+    # stuck at the edge of the grid
+    {"n_estimators": [50, 100], "max_depth": [5, 10, 20, 30, None],
+     "min_samples_leaf": [1, 5]},
     scoring="f1_macro",
     cv=cv,
 )
@@ -161,3 +165,18 @@ print(results_table.T)
 
 # Person A writes their own file so it never clashes with Person B's file.
 results_table.to_csv("results/results_person_a.csv", index=False)
+
+# %% Step 13: Save both tuned models (the Streamlit app loads these)
+# Same format as the other model scripts: see notebooks/common.py.
+# Both are trained on ALL training data with their best CV settings.
+if chosen_name == "Random Forest":
+    forest = chosen_model                      # already trained in Step 7
+else:
+    forest = RandomForestClassifier(**rf_grid.best_params_, class_weight="balanced",
+                                    random_state=SEED, n_jobs=-1)
+    forest.fit(X_train, y_train)
+
+save_bundle(forest, "Random Forest", "random_forest", rf_grid.best_params_,
+            rf_grid.best_score_, X_train.columns)
+save_bundle(tree, "Decision Tree", "decision_tree", tree_grid.best_params_,
+            tree_grid.best_score_, X_train.columns)
