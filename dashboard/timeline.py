@@ -74,7 +74,7 @@ def explain(scen):
 # ---- controls -------------------------------------------------------------------
 st.segmented_control("Quick examples", list(PRESETS), key="tl_preset",
                      on_change=apply_preset)
-with st.container(border=True):
+with st.container(border=True, key="glass_controls"):
     a, b = st.columns([1, 2])
     scen = a.selectbox("Scenario", ctx["order"], key="tl_scen", on_change=clear_preset)
     window = b.slider("Time window", min_value=t0, max_value=t1, key="tl_window",

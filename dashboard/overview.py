@@ -29,7 +29,7 @@ st.markdown(
 
 st.subheader("The task: three classes, one prediction per minute")
 for col, cls in zip(st.columns(3), c.CLASSES):
-    with col.container(border=True, height="stretch"):
+    with col.container(border=True, height="stretch", key=f"glass_{cls}"):
         st.markdown(f"{c.chip(cls)} **{c.CLASS_NAME[cls]}**", unsafe_allow_html=True)
         st.markdown(c.CLASS_WHAT[cls])
         st.caption("In the data: " + c.CLASS_SIGNATURE[cls])
@@ -53,7 +53,7 @@ st.caption(f"{n_models} models were compared, and **{best}** had the best "
            "comparison is on the **Results** page.")
 
 st.subheader("Key takeaways")
-with st.container(border=True):
+with st.container(border=True, key="glass_takeaways"):
     for line in c.takeaways(ctx):
         st.markdown(f"- {line}")
 

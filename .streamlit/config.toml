@@ -9,7 +9,8 @@
 [theme]
 base = "light"
 primaryColor = "#4C114B"
-backgroundColor = "#ffffff"
+# very light mauve page, so the frosted-glass cards stand out
+backgroundColor = "#FAF5FD"
 secondaryBackgroundColor = "#EEE0FA"
 textColor = "#4C114B"
 font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
