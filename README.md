@@ -1,9 +1,12 @@
 # fixifai-classifier
 
 Classifies minutes of air-handling-unit (AHU) data as **fault-free**, **damper stuck**
-or **sensor bias**, using a Decision Tree and a Random Forest trained on the
-LBNL FDD dataset (single-duct AHU, May 2018,
-1-minute resolution). Includes a Streamlit dashboard for exploring the results.
+or **sensor bias**. Four models (Decision Tree, Random Forest, Logistic Regression,
+Gradient Boosting) are trained on the LBNL FDD dataset (single-duct AHU, May 2018,
+1-minute resolution) and compared. Includes a Streamlit dashboard for exploring the
+results and making predictions.
+
+**Live dashboard:** https://fixifai-classifier.streamlit.app
 
 ## Setup
 
@@ -77,18 +80,6 @@ Switch between the models in the sidebar (it opens on the best CV score). The
 takeaway sentences are computed from the results, so they stay correct after
 retraining.
 
-## Put it online (Streamlit Community Cloud)
-
-The repo already has everything the dashboard needs (`data/*.parquet`, the
-trained models, and pinned versions in `requirements.txt`).
-
-1. Sign in at [share.streamlit.io](https://share.streamlit.io) with GitHub.
-2. **Create app** → pick this repo, the branch, and `app.py` as the main file.
-3. **Deploy**. The default Python (3.14) works, and so does 3.13.
-
-After retraining, commit the new `results/model_*.joblib` (and re-run
-`src/build_app_data.py` if the data changed); the app redeploys on push.
-
 ## Layout
 
 ```
@@ -103,5 +94,5 @@ dashboard/common.py      shared data/model loading, colours, helpers
 dashboard/*.py           one file per dashboard page
 .streamlit/config.toml   dashboard theme (fonts, berry & mauve colours)
 assets/                  logo for the sidebar
-results/                 outputs (csv/joblib are git-ignored)
+results/                 trained models (model_*.joblib), plots and configs
 ```
