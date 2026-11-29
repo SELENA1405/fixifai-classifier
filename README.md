@@ -84,8 +84,7 @@ trained models, and pinned versions in `requirements.txt`).
 
 1. Sign in at [share.streamlit.io](https://share.streamlit.io) with GitHub.
 2. **Create app** → pick this repo, the branch, and `app.py` as the main file.
-3. Under **Advanced settings** choose **Python 3.13** (the models were saved
-   with scikit-learn 1.7.2 on Python 3.13), then **Deploy**.
+3. **Deploy**. The default Python (3.14) works, and so does 3.13.
 
 After retraining, commit the new `results/model_*.joblib` (and re-run
 `src/build_app_data.py` if the data changed); the app redeploys on push.
