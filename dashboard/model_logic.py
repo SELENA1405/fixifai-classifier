@@ -39,6 +39,7 @@ fig, ax = plt.subplots(figsize=(20 if depth == 2 else 26, 4.5 + 2 * depth))
 nodes = plot_tree(tree, max_depth=depth, feature_names=feats,
                   class_names=list(tree.classes_), impurity=False, proportion=True,
                   precision=2, rounded=True, fontsize=11 if depth == 2 else 10, ax=ax)
+fig.patch.set_alpha(0)          # let the page colour show through
 # recolour each box with its majority class colour, to match the rest of the app
 # (neutral grey when no class clearly wins, e.g. the perfectly balanced root)
 for node in nodes:
@@ -62,7 +63,7 @@ st.markdown(
     "class the tree would answer if it stopped there.")
 
 best = c.load_bundle(c.best_model())
-with st.container(border=True):
+with st.container(border=True, key="glass_compare"):
     st.markdown(
         f"**This tree vs. the other models.** This single tree "
         f"({', '.join(f'{k}={v}' for k, v in tree_bundle['settings'].items())}) is easy "

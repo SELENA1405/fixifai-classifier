@@ -284,8 +284,23 @@ CSS = """
 .eyebrow { font-family: "JetBrains Mono", monospace; font-size: .75rem;
   letter-spacing: .12em; text-transform: uppercase; color: #8E4A8C;
   margin-bottom: -.6rem; }
-.hero { background: #EEE0FA; border: 1px solid #DCC8EC; border-radius: 1rem;
-  padding: 2rem 2.2rem 1.6rem; color: #4C114B; margin-bottom: .5rem; }
+/* frosted glass: translucent fill, light edge, soft shadow, blur (no gradients) */
+[class*="st-key-glass"], [data-testid="stColumn"]:has([data-testid="stMetric"]),
+[data-testid="stExpander"] details {
+  background: rgba(255, 255, 255, .55) !important;
+  border: 1px solid rgba(220, 200, 236, .75) !important;
+  border-radius: .9rem !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 8px 24px rgba(76, 17, 75, .07);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%); }
+[data-testid="stSidebar"] [class*="st-key-glass"] {
+  background: rgba(255, 255, 255, .45) !important;
+  border-color: rgba(255, 255, 255, .85) !important; }
+.hero { background: rgba(238, 224, 250, .7); border: 1px solid rgba(255, 255, 255, .85);
+  border-radius: 1rem; padding: 2rem 2.2rem 1.6rem; color: #4C114B; margin-bottom: .5rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 10px 30px rgba(76, 17, 75, .09);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%); }
 .hero .eyebrow { color: #8E4A8C; margin: 0 0 .5rem; }
 .hero h1 { font-family: "Space Grotesk", sans-serif; color: #4C114B; font-size: 2.3rem;
   line-height: 1.15; margin: 0 0 .5rem; padding: 0; }
@@ -296,6 +311,8 @@ CSS = """
 .badge { display: inline-block; font-family: "JetBrains Mono", monospace;
   font-size: .72rem; padding: .18rem .55rem; border-radius: 999px; margin: 0 .3rem .3rem 0;
   border: 1px solid #4C114B; color: #EEE0FA; background: #4C114B; }
+.card-label { font-family: "JetBrains Mono", monospace; font-size: .7rem;
+  letter-spacing: .12em; text-transform: uppercase; color: #8E4A8C; margin-bottom: .6rem; }
 .scores { display: flex; gap: .8rem; }
 .scores div { flex: 1; }
 .scores small { display: block; font-size: .66rem; letter-spacing: .08em;
@@ -333,11 +350,9 @@ def model_card(slug):
     """Sidebar summary of the selected model: scores + tuned hyperparameters."""
     b = load_bundle(slug)
     t, _ = _score(*_key(slug))
-    st.markdown("<div class='eyebrow'>Model card</div>",
-                unsafe_allow_html=True)
     test_f1 = f1_score(t["label"], t["pred"], average="macro")
-    with st.container(border=True):
-        st.html("<div class='scores'>"
+    with st.container(border=True, key="glass_model_card"):
+        st.html("<div class='card-label'>Model card</div><div class='scores'>"
                 f"<div><small>CV F1</small><b>{b['cv_macro_f1']:.3f}</b></div>"
                 f"<div><small>Test F1</small><b>{test_f1:.3f}</b></div></div>")
         st.html("<div class='kv'>" + "".join(

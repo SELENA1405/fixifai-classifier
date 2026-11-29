@@ -14,7 +14,7 @@ c.page_header("Inspect a minute",
               "Pick any minute of the test week and see the model's confidence",
               eyebrow="Explore · Single prediction")
 
-with st.container(border=True):
+with st.container(border=True, key="glass_pick"):
     a, b = st.columns([1, 2])
     scen = a.selectbox("Scenario", ctx["order"],
                        index=ctx["order"].index("Damper stuck at 10%")

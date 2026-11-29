@@ -78,7 +78,7 @@ c.page_header("Make a prediction",
               "Give the model raw AHU sensor readings and it labels every minute",
               eyebrow="Try the model · Inference")
 
-with st.container(border=True):
+with st.container(border=True, key="glass_source"):
     source = st.segmented_control("Readings", ["Use an example", "Upload a CSV"],
                                   default="Use an example", key="pred_source") \
         or "Use an example"

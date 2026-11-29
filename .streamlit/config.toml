@@ -9,7 +9,8 @@
 [theme]
 base = "light"
 primaryColor = "#4C114B"
-backgroundColor = "#ffffff"
+# almost-white page with a hint of mauve, so the glass cards still show
+backgroundColor = "#FDFBFE"
 secondaryBackgroundColor = "#EEE0FA"
 textColor = "#4C114B"
 font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
