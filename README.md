@@ -69,6 +69,7 @@ Run it again after rebuilding the data. The trained models
 | 2. Data & method          | Pipeline, scenarios, features, time split, model selection  |
 | 3. Results                | Model comparison, confusion matrix, accuracy per scenario, feature importance |
 | 4. How the model decides  | Top of the tuned Decision Tree, explained                   |
+| Make a prediction         | Upload 1-minute sensor readings (or use an example) and get a class + confidence for every minute |
 | Timeline explorer         | Signals for any scenario + true vs. predicted class, with quick examples |
 | Inspect a minute          | Model confidence for one minute vs. normal values           |
 
