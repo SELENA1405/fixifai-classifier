@@ -101,7 +101,7 @@ notebooks/logistic_regression.py, notebooks/gradient_boosting.py
 app.py                   Streamlit entry point (navigation + sidebar)
 dashboard/common.py      shared data/model loading, colours, helpers
 dashboard/*.py           one file per dashboard page
-.streamlit/config.toml   dashboard theme (fonts, colours, dark sidebar)
+.streamlit/config.toml   dashboard theme (fonts, berry & mauve colours)
 assets/                  logo for the sidebar
 results/                 outputs (csv/joblib are git-ignored)
 ```
