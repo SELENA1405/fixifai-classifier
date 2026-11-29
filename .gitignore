@@ -1,6 +1,10 @@
-# data and large outputs (rebuild with src/build_data.py and notebooks/model_trees.py)
+# full data and large outputs (rebuild with src/build_data.py and the notebooks/ scripts)
 *.csv
 *.joblib
+
+# ...except what the online dashboard needs: the trained models (~5 MB) and the
+# small test-week files from src/build_app_data.py (data/*.parquet, not ignored)
+!results/model_*.joblib
 
 # macOS / Python clutter
 .DS_Store
