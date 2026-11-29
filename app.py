@@ -32,6 +32,10 @@ page = st.navigation({
         st.Page("dashboard/model_logic.py", title="4. How the model decides",
                 icon=":material/account_tree:"),
     ],
+    "Try the model": [
+        st.Page("dashboard/predict.py", title="Make a prediction",
+                icon=":material/model_training:"),
+    ],
     "Explore": [
         st.Page("dashboard/timeline.py", title="Timeline explorer",
                 icon=":material/timeline:"),
