@@ -1,0 +1,42 @@
+# Palette (flat colours, no gradients), built from two colours:
+#   Berry  #4C114B  text, headings, main accent, tags
+#   Mauve  #EEE0FA  sidebar, banner, callouts, table headers
+#   shades of berry: #8E4A8C (secondary accent), #DCC8EC (borders)
+# The three class colours (blue / orange / green) are kept for the data only.
+#
+# Previous palette, if you want it back: text #41386B, accent #7A70BA,
+# borders #B1B4C8, sidebar/banner #EBEED5, tags #B0C49C.
+[theme]
+base = "light"
+primaryColor = "#4C114B"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#EEE0FA"
+textColor = "#4C114B"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+headingFont = "Space Grotesk:https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap"
+codeFont = "JetBrains Mono:https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap"
+headingFontWeights = [700, 600, 600, 600, 600, 600]
+baseRadius = "0.6rem"
+borderColor = "#DCC8EC"
+dataframeBorderColor = "#ece0f5"
+dataframeHeaderBackgroundColor = "#EEE0FA"
+showWidgetBorder = true
+codeBackgroundColor = "#EEE0FA"
+codeTextColor = "#4C114B"
+linkColor = "#8E4A8C"
+blueColor = "#4C114B"
+blueBackgroundColor = "#EEE0FA"
+blueTextColor = "#4C114B"
+
+# sidebar in Mauve, matching the overview banner
+[theme.sidebar]
+backgroundColor = "#EEE0FA"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#4C114B"
+primaryColor = "#4C114B"
+borderColor = "#DCC8EC"
+codeBackgroundColor = "#ffffff"
+codeTextColor = "#4C114B"
+
+[browser]
+gatherUsageStats = false
