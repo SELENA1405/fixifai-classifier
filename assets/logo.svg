@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="40" viewBox="0 0 200 40">
+  <rect x="2" y="4" width="32" height="32" rx="8" fill="#4C114B"/>
+  <g stroke="#EEE0FA" stroke-width="1.6" fill="none" stroke-linecap="round">
+    <path d="M10 14 L18 20 L10 26 M18 20 L26 13 M18 20 L26 27"/>
+  </g>
+  <g fill="#ffffff">
+    <circle cx="10" cy="14" r="2.4"/><circle cx="10" cy="26" r="2.4"/>
+    <circle cx="18" cy="20" r="2.8"/><circle cx="26" cy="13" r="2.4"/><circle cx="26" cy="27" r="2.4"/>
+  </g>
+  <text x="44" y="26" font-family="Space Grotesk, Inter, Helvetica, sans-serif" font-size="19" font-weight="700" fill="#4C114B">Fixif<tspan fill="#8E4A8C">AI</tspan></text>
+  <text x="114" y="26" font-family="JetBrains Mono, Menlo, monospace" font-size="11" fill="#8E4A8C">/ classifier</text>
+</svg>

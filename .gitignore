@@ -1,2 +1,9 @@
-   *.csv
-   .DS_Store
+# data and large outputs (rebuild with src/build_data.py and notebooks/model_trees.py)
+*.csv
+*.joblib
+
+# macOS / Python clutter
+.DS_Store
+__pycache__/
+*.pyc
+.ipynb_checkpoints/

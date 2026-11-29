@@ -1,0 +1,21 @@
+{
+    "model": "Logistic Regression",
+    "best_hyperparameters": {
+        "classifier__C": 100.0
+    },
+    "random_state": 42,
+    "cross_validation": "GroupKFold (n_splits=5, day // 5 blocks)",
+    "scaling": "StandardScaler",
+    "class_weight": "balanced",
+    "classes": [
+        "fault_free",
+        "damper_stuck",
+        "sensor_bias"
+    ],
+    "fault_scenario": "Cooling Coil Bias (COI)",
+    "test_accuracy": 0.5889991181657849,
+    "test_macro_precision": 0.6233219130561333,
+    "test_macro_f1": 0.5466922629626542,
+    "test_coi_precision": 0.742719614921781,
+    "visualized_feature": "damper_resid_std60"
+}

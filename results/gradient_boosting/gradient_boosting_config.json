@@ -1,0 +1,22 @@
+{
+    "model": "Gradient Boosting",
+    "best_hyperparameters": {
+        "classifier__learning_rate": 0.2,
+        "classifier__max_depth": 5,
+        "classifier__max_iter": 200
+    },
+    "random_state": 42,
+    "cross_validation": "GroupKFold (n_splits=5, day // 5 blocks)",
+    "scaling": "StandardScaler",
+    "class_weight": "balanced",
+    "classes": [
+        "fault_free",
+        "damper_stuck",
+        "sensor_bias"
+    ],
+    "fault_scenario": "Cooling Coil Bias (COI)",
+    "test_accuracy": 0.8992614638447972,
+    "test_macro_precision": 0.8435432014791293,
+    "test_macro_f1": 0.8255647173137644,
+    "test_coi_precision": 0.8700850402340893
+}
