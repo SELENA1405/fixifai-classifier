@@ -54,8 +54,14 @@ up every saved model automatically and ranks them by CV score.
 ## 3. Open the dashboard
 
 ```bash
+python src/build_app_data.py    # small test-week files the dashboard reads
 streamlit run app.py
 ```
+
+`build_app_data.py` saves the test week with its features already built
+(`data/app_test.parquet`, ~10 MB) so the dashboard runs without the full CSV.
+Run it again after rebuilding the data. The trained models
+(`results/model_*.joblib`, ~5 MB) are committed for the same reason.
 
 | Page                      | Shows                                                       |
 |---------------------------|-------------------------------------------------------------|
@@ -70,10 +76,24 @@ Switch between the models in the sidebar (it opens on the best CV score). The
 takeaway sentences are computed from the results, so they stay correct after
 retraining.
 
+## Put it online (Streamlit Community Cloud)
+
+The repo already has everything the dashboard needs (`data/*.parquet`, the
+trained models, and pinned versions in `requirements.txt`).
+
+1. Sign in at [share.streamlit.io](https://share.streamlit.io) with GitHub.
+2. **Create app** → pick this repo, the branch, and `app.py` as the main file.
+3. Under **Advanced settings** choose **Python 3.13** (the models were saved
+   with scikit-learn 1.7.2 on Python 3.13), then **Deploy**.
+
+After retraining, commit the new `results/model_*.joblib` (and re-run
+`src/build_app_data.py` if the data changed); the app redeploys on push.
+
 ## Layout
 
 ```
 src/build_data.py        raw LBNL files -> data/may_combined.csv
+src/build_app_data.py    data/may_combined.csv -> small data/*.parquet for the app
 src/prepare_data.py      features + time-block train/test split (shared)
 notebooks/common.py      shared tuning / testing / saving for every model
 notebooks/model_trees.py Decision Tree + Random Forest

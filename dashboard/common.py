@@ -15,8 +15,9 @@ from sklearn.metrics import (accuracy_score, confusion_matrix, f1_score,
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from prepare_data import (DATA_FILE, GAP_START, TEST_START,  # noqa: E402
-                          add_features, feature_columns, load_raw)
+from build_app_data import APP_COUNTS, APP_TEST, split_for_app  # noqa: E402
+from prepare_data import (DATA_FILE, add_features, feature_columns,  # noqa: E402
+                          load_raw)
 
 DATA_PATH = ROOT / DATA_FILE
 RESULTS = ROOT / "results"
@@ -88,28 +89,30 @@ def scenario_label(fault_type, level):
 
 
 # ------------------------------------------------------------ data/models --
-@st.cache_resource(show_spinner="Loading data and building features...")
+@st.cache_resource(show_spinner="Loading data...")
 def load_data():
-    df = add_features(load_raw(DATA_PATH))
-    df["scenario_name"] = [scenario_label(t, l)
-                           for t, l in zip(df["fault_type"], df["fault_level"])]
-    train = df["Datetime"] < GAP_START
-    test_rows = df["Datetime"] >= TEST_START
+    # the small prepared files (src/build_app_data.py) if they exist, which is
+    # what runs online; otherwise build the same thing from the full CSV
+    if APP_TEST.exists() and APP_COUNTS.exists():
+        test, counts = pd.read_parquet(APP_TEST), pd.read_parquet(APP_COUNTS)
+    else:
+        test, counts = split_for_app(add_features(load_raw(DATA_PATH)))
+    for d in (test, counts):
+        d["scenario_name"] = [scenario_label(t, l)
+                              for t, l in zip(d["fault_type"], d["fault_level"])]
 
-    order = (df[["fault_type", "fault_level", "scenario_name"]].drop_duplicates()
-             .sort_values(["fault_type", "fault_level"])["scenario_name"].tolist())
+    order = (counts.sort_values(["fault_type", "fault_level"])["scenario_name"].tolist())
     order = ["Fault-free"] + [s for s in order if s != "Fault-free"]
 
-    by_scen = df.groupby("scenario_name")
     scenarios = pd.DataFrame({
-        "Class": by_scen["label"].first().map(CLASS_NAME),
-        "Train minutes": df[train].groupby("scenario_name").size(),
-        "Test minutes": df[test_rows].groupby("scenario_name").size(),
+        "Class": test.groupby("scenario_name")["label"].first().map(CLASS_NAME),
+        "Train minutes": counts.set_index("scenario_name")["train_minutes"],
+        "Test minutes": test.groupby("scenario_name").size(),
     }).loc[order].rename_axis("Scenario").reset_index()
 
-    test = df[test_rows].reset_index(drop=True)
-    return {"test": test, "features": feature_columns(df), "order": order,
-            "scenarios": scenarios, "n_train": int(train.sum()), "n_test": len(test)}
+    return {"test": test, "features": feature_columns(test), "order": order,
+            "scenarios": scenarios, "n_train": int(counts["train_minutes"].sum()),
+            "n_test": len(test)}
 
 
 @st.cache_resource(show_spinner="Loading model...")
@@ -168,8 +171,9 @@ def best_model():
 
 def check_ready():
     """Show a friendly error (and return False) if data or models are missing."""
-    if not DATA_PATH.exists():
-        st.error(f"`{DATA_FILE}` not found. Build it with `python src/build_data.py`.")
+    if not (APP_TEST.exists() or DATA_PATH.exists()):
+        st.error(f"No data found. Build `{DATA_FILE}` with `python src/build_data.py`, "
+                 "then `python src/build_app_data.py`.")
         return False
     if not model_files():
         st.error("No trained model in `results/`. Run the scripts in `notebooks/` "
